@@ -25,78 +25,78 @@ using namespace databento;
 /* Standard Normal Probability Density Function */
 double norm_pdf(const double& x)
 {
-    return (1.0 / std::sqrt(2 * std::numbers::pi)) * std::exp(-0.5 * x * x);
+    return (1.0 /  sqrt(2 *  numbers::pi)) *  exp(-0.5 * x * x);
 }
 
-// Standard normal cumulative distribution function (CDF) using std::erf()
+// Standard normal cumulative distribution function (CDF) using  erf()
 double norm_cdf(const double& x)
 {
-    return 0.5 * (1.0 + std::erf(x / std::numbers::sqrt2));
+    return 0.5 * (1.0 +  erf(x /  numbers::sqrt2));
 }
 
 // Computes d1 and d2 used in the Black-Scholes formula
 double d_j(int j, double S, double K, double r, double v, double T)
 {
-    return (std::log(S / K) + (r + (j == 1 ? 0.5 : -0.5) * v * v) * T) / (v * std::sqrt(T));
+    return ( log(S / K) + (r + (j == 1 ? 0.5 : -0.5) * v * v) * T) / (v *  sqrt(T));
 }
 
 // Black-Scholes European call price
 double bs_call_price(double S, double K, double r, double v, double T)
 {
-    return S * norm_cdf(d_j(1, S, K, r, v, T)) - K * std::exp(-r * T) * norm_cdf(d_j(2, S, K, r, v, T));
+    return S * norm_cdf(d_j(1, S, K, r, v, T)) - K *  exp(-r * T) * norm_cdf(d_j(2, S, K, r, v, T));
 }
 
 // Black-Scholes European put price
 double bs_put_price(double S, double K, double r, double v, double T)
 {
-    return K * std::exp(-r * T) * norm_cdf(-d_j(2, S, K, r, v, T)) - S * norm_cdf(-d_j(1, S, K, r, v, T));
+    return K *  exp(-r * T) * norm_cdf(-d_j(2, S, K, r, v, T)) - S * norm_cdf(-d_j(1, S, K, r, v, T));
 }
 
 // Gaussian Box-Muller method to generate standard normal random numbers
 double gaussian_box_muller() {
-    static thread_local std::random_device rd;
-    static thread_local std::mt19937 gen(rd());
-    static thread_local std::uniform_real_distribution<double> dist(0.0, 1.0);
+    static thread_local  random_device rd;
+    static thread_local  mt19937 gen(rd());
+    static thread_local  uniform_real_distribution<double> dist(0.0, 1.0);
     double x, y, euclid_sq;
     do {
         x = 2.0 * dist(gen) - 1.0;
         y = 2.0 * dist(gen) - 1.0;
         euclid_sq = x * x + y * y;
     } while (euclid_sq >= 1.0 || euclid_sq == 0.0);
-    return x * std::sqrt(-2.0 * std::log(euclid_sq) / euclid_sq);
+    return x *  sqrt(-2.0 *  log(euclid_sq) / euclid_sq);
 }
 
 // Monte Carlo simulation for European Call Option pricing
 double monte_carlo_call_price(int num_sims, double S, double K, double r, double v, double T) {
-    std::vector<double> payoffs(num_sims);
-    double S_adjust = S * std::exp((r - 0.5 * v * v) * T);
-    double sqrt_variance = std::sqrt(v * v * T);
-    std::ranges::for_each(payoffs, [&](double& payoff) {
+     vector<double> payoffs(num_sims);
+    double S_adjust = S *  exp((r - 0.5 * v * v) * T);
+    double sqrt_variance =  sqrt(v * v * T);
+     ranges::for_each(payoffs, [&](double& payoff) {
         double gauss_bm = gaussian_box_muller();
-        double S_cur = S_adjust * std::exp(sqrt_variance * gauss_bm);
-        payoff = std::max(S_cur - K, 0.0);
+        double S_cur = S_adjust *  exp(sqrt_variance * gauss_bm);
+        payoff =  max(S_cur - K, 0.0);
     });
-    double sum_payoffs = std::accumulate(payoffs.begin(), payoffs.end(), 0.0);
-    return std::exp(-r * T) * (sum_payoffs / num_sims);
+    double sum_payoffs =  accumulate(payoffs.begin(), payoffs.end(), 0.0);
+    return  exp(-r * T) * (sum_payoffs / num_sims);
 }
 
 // Monte Carlo simulation for European Put Option pricing
 double monte_carlo_put_price(int num_sims, double S, double K, double r, double v, double T) {
-    std::vector<double> payoffs(num_sims);
-    double S_adjust = S * std::exp((r - 0.5 * v * v) * T);
-    double sqrt_variance = std::sqrt(v * v * T);
-    std::ranges::for_each(payoffs, [&](double& payoff) {
+     vector<double> payoffs(num_sims);
+    double S_adjust = S *  exp((r - 0.5 * v * v) * T);
+    double sqrt_variance =  sqrt(v * v * T);
+     ranges::for_each(payoffs, [&](double& payoff) {
         double gauss_bm = gaussian_box_muller();
-        double S_cur = S_adjust * std::exp(sqrt_variance * gauss_bm);
-        payoff = std::max(K - S_cur, 0.0);
+        double S_cur = S_adjust *  exp(sqrt_variance * gauss_bm);
+        payoff =  max(K - S_cur, 0.0);
     });
-    double sum_payoffs = std::accumulate(payoffs.begin(), payoffs.end(), 0.0);
-    return std::exp(-r * T) * (sum_payoffs / num_sims);
+    double sum_payoffs =  accumulate(payoffs.begin(), payoffs.end(), 0.0);
+    return  exp(-r * T) * (sum_payoffs / num_sims);
 }
 
 // Dynamically fetches the latest front-month EURO STOXX 50 Futures (FESX) price
-double fetch_eurex_spot_price(Historical& client, const std::string& start_time, const std::string& end_time) {
-    std::println("Fetching underlying EURO STOXX 50 spot price (FESX continuous futures) from Databento...");
+double fetch_eurex_spot_price(Historical& client, const  string& start_time, const  string& end_time) {
+     println("Fetching underlying EURO STOXX 50 spot price (FESX continuous futures) from Databento...");
 
     auto futures_store = client.TimeseriesGetRange(
         "XEUR.EOBI",
@@ -118,11 +118,11 @@ double fetch_eurex_spot_price(Historical& client, const std::string& start_time,
     }
 
     if (latest_spot == 0.0) {
-        std::println(stderr, "Warning: No FESX futures tick found in time window. Falling back to baseline 5950.00");
+         println(stderr, "Warning: No FESX futures tick found in time window. Falling back to baseline 5950.00");
         return 5950.00;
     }
 
-    std::println("Live Underlying Spot (S0) fetched: €{:.2f}\n", latest_spot);
+     println("Live Underlying Spot (S0) fetched: €{:.2f}\n", latest_spot);
     return latest_spot;
 }
 
@@ -135,11 +135,11 @@ double compute_implied_volatility(
         double price = (option_type == 'C') ? bs_call_price(S, K, r, v, T)
                                            : bs_put_price(S, K, r, v, T);
 
-        double d1 = (std::log(S / K) + (r + 0.5 * v * v) * T) / (v * std::sqrt(T));
-        double vega = S * std::sqrt(T) * norm_pdf(d1);
+        double d1 = ( log(S / K) + (r + 0.5 * v * v) * T) / (v *  sqrt(T));
+        double vega = S *  sqrt(T) * norm_pdf(d1);
 
         double diff = price - market_price;
-        if (std::abs(diff) < 1e-5 || vega < 1e-8) break;
+        if ( abs(diff) < 1e-5 || vega < 1e-8) break;
 
         v -= diff / vega; // Newton-Raphson iteration
     }
@@ -157,14 +157,14 @@ double compute_time_to_maturity(const string& exp_date_str, uint64_t ts_event_ns
     double current_time_sec = static_cast<double>(ts_event_ns) / 1e9;
     double current_year_fraction = 1970.0 + (current_time_sec / (365.25 * 86400.0));
 
-    return std::max(exp_year_fraction - current_year_fraction, 0.001);
+    return  max(exp_year_fraction - current_year_fraction, 0.001);
 }
 
 // Helper to convert "YYYYMMDD" string to kdb+ date integer (days since 2000.01.01)
-int yyyymmdd_to_kdb_date(const std::string& date_str) {
-    int y = std::stoi(date_str.substr(0, 4));
-    int m = std::stoi(date_str.substr(4, 2));
-    int d = std::stoi(date_str.substr(6, 2));
+int yyyymmdd_to_kdb_date(const  string& date_str) {
+    int y =  stoi(date_str.substr(0, 4));
+    int m =  stoi(date_str.substr(4, 2));
+    int d =  stoi(date_str.substr(6, 2));
 
     // Convert YYYY.MM.DD to days since 2000.01.01
     if (m < 3) { y--; m += 12; }
@@ -221,18 +221,18 @@ OptionGreeks calculate_greeks(double S, double K, double r, double v, double T, 
 
     OptionGreeks greeks{};
 
-    greeks.gamma = n_prime_d1 / (S * v * std::sqrt(T));
-    greeks.vega = (S * std::sqrt(T) * n_prime_d1) / 100.0;
+    greeks.gamma = n_prime_d1 / (S * v *  sqrt(T));
+    greeks.vega = (S *  sqrt(T) * n_prime_d1) / 100.0;
 
     if (option_type == 'C') {
         greeks.delta = n_d1;
-        double term1 = -(S * n_prime_d1 * v) / (2.0 * std::sqrt(T));
-        double term2 = r * K * std::exp(-r * T) * n_d2;
+        double term1 = -(S * n_prime_d1 * v) / (2.0 *  sqrt(T));
+        double term2 = r * K *  exp(-r * T) * n_d2;
         greeks.theta = (term1 - term2) / 365.0;
     } else {
         greeks.delta = n_d1 - 1.0;
-        double term1 = -(S * n_prime_d1 * v) / (2.0 * std::sqrt(T));
-        double term2 = r * K * std::exp(-r * T) * norm_cdf(-d2);
+        double term1 = -(S * n_prime_d1 * v) / (2.0 *  sqrt(T));
+        double term2 = r * K *  exp(-r * T) * norm_cdf(-d2);
         greeks.theta = (term1 + term2) / 365.0;
     }
 
@@ -243,10 +243,10 @@ int main() {
     // 1. Open IPC connection to local kdb+ process running on port 5001
     int kdb_handle = khpu((S)"localhost", 5001, (S)"");
     if (kdb_handle <= 0) {
-        std::println(stderr, "Failed to connect to kdb+ on port 5001. Ensure 'q -p 5001' is running.");
+         println(stderr, "Failed to connect to kdb+ on port 5001. Ensure 'q -p 5001' is running.");
         return 1;
     }
-    std::println("Successfully connected to kdb+ on port 5001!\n");
+     println("Successfully connected to kdb+ on port 5001!\n");
 
     try {
         auto client = Historical::Builder()
@@ -282,7 +282,7 @@ int main() {
                 const auto& trade = record->Get<TradeMsg>();
 
                 double market_price = static_cast<double>(trade.price) / 1e9;
-                const std::string_view raw_symbol = symbol_map.At(trade);
+                const  string_view raw_symbol = symbol_map.At(trade);
 
                 OptionContractData option = ParseEurexSymbol(raw_symbol, market_price);
 
@@ -302,7 +302,7 @@ if (!option.root.empty()) {
     // -------------------------------------------------------------
     // 1. Build row for 'quotes' table using native k.h types
     // -------------------------------------------------------------
-    std::string type_str(1, option.type);
+     string type_str(1, option.type);
     int kdb_date = yyyymmdd_to_kdb_date(option.exp_date);
 
     K quotes_row = knk(9,
@@ -338,17 +338,17 @@ if (!option.root.empty()) {
 
     // Error diagnostic check
     if (res1 && res1->t == -128) {
-        std::println(stderr, "q Error on quotes insert: {}", res1->s);
+         println(stderr, "q Error on quotes insert: {}", res1->s);
     }
     if (res2 && res2->t == -128) {
-        std::println(stderr, "q Error on greeks insert: {}", res2->s);
+         println(stderr, "q Error on greeks insert: {}", res2->s);
     }
 
     // Free memory return objects
     if (res1) r0(res1);
     if (res2) r0(res2);
 
-    std::println("Pushed trade #{} (Strike: {:.0f} {}) to kdb+", count + 1, option.strike, option.type);
+     println("Pushed trade #{} (Strike: {:.0f} {}) to kdb+", count + 1, option.strike, option.type);
 
     if (++count >= 15) {
         break;
@@ -356,14 +356,14 @@ if (!option.root.empty()) {
 }
             }
         }
-    } catch (const std::exception& e) {
-        std::println(stderr, "Databento Exception: {}", e.what());
+    } catch (const  exception& e) {
+         println(stderr, "Databento Exception: {}", e.what());
         kclose(kdb_handle);
         return 1;
     }
 
     // Close kdb+ handle on completion
     kclose(kdb_handle);
-    std::println("\nStream completed. Data is now queryable inside kdb+!");
+     println("\nStream completed. Data is now queryable inside kdb+!");
     return 0;
 }
