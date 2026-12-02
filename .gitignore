@@ -1,0 +1,19 @@
+# Build output
+build/
+cmake-build-*/
+*.o
+*.so
+*.a
+*.exe
+
+# KX C API binaries (download from KX, don't redistribute)
+kx/c.*
+!kx/README.md
+
+# Secrets
+.env
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
